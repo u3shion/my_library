@@ -1,0 +1,82 @@
+import { useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { deleteBook, updateBook } from '../api/books'
+import { BookCard } from '../components/BookCard'
+import { ConfirmDialog } from '../components/ConfirmDialog'
+import { EmptyState } from '../components/EmptyState'
+import { FilterBar } from '../components/FilterBar'
+import { LibraryStats } from '../components/LibraryStats'
+import { Pagination } from '../components/Pagination'
+import { ErrorState, LoadingState } from '../components/RequestState'
+import { Toast } from '../components/Toast'
+import { useApiResource } from '../hooks/useApiResource'
+import type { Book, BookDraft, BookListResponse, ReadingStatus, StatusFilter } from '../types/Book'
+
+interface NavigationState { toast?: string }
+
+export function LibraryPage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const navigationState = location.state as NavigationState | null
+  const [toast, setToast] = useState<string | null>(navigationState?.toast ?? null)
+  const [bookToDelete, setBookToDelete] = useState<Book | null>(null)
+  const [mutationError, setMutationError] = useState<string | null>(null)
+
+  const search = searchParams.get('q') ?? ''
+  const status = (searchParams.get('status') ?? 'all') as StatusFilter
+  const page = Math.max(1, Number(searchParams.get('page')) || 1)
+  const apiQuery = new URLSearchParams({ q: search, status, page: String(page), limit: '6' })
+  const { data, isLoading, error, reload } = useApiResource<BookListResponse>(`/api/books?${apiQuery}`)
+
+  const updateQuery = (changes: Record<string, string | null>) => {
+    const nextParams = new URLSearchParams(searchParams)
+    Object.entries(changes).forEach(([key, value]) => {
+      if (!value || value === 'all' || value === '1') nextParams.delete(key)
+      else nextParams.set(key, value)
+    })
+    setSearchParams(nextParams)
+  }
+
+  const handleStatusChange = async (book: Book, nextStatus: ReadingStatus) => {
+    setMutationError(null)
+    const draft: BookDraft = { title: book.title, author: book.author, genre: book.genre, year: book.year, status: nextStatus }
+    try {
+      await updateBook(book.id, draft)
+      setToast('Статус книги обновлён')
+      reload()
+    } catch (requestError) {
+      setMutationError(requestError instanceof Error ? requestError.message : 'Не удалось обновить книгу')
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!bookToDelete) return
+    setMutationError(null)
+    try {
+      await deleteBook(bookToDelete.id)
+      setBookToDelete(null)
+      setToast('Книга удалена')
+      if (data?.items.length === 1 && page > 1) updateQuery({ page: String(page - 1) })
+      else reload()
+    } catch (requestError) {
+      setBookToDelete(null)
+      setMutationError(requestError instanceof Error ? requestError.message : 'Не удалось удалить книгу')
+    }
+  }
+
+  const resetFilters = () => setSearchParams({})
+  const hasActiveFilters = search.trim().length > 0 || status !== 'all'
+
+  return <main className="main-content">
+    <section className="hero" aria-labelledby="page-title"><div className="hero__copy"><p className="eyebrow">Домашняя библиотека</p><h1 id="page-title">Каждая история —<br />на своём месте.</h1><p className="hero__description">Собирайте книги, отмечайте прогресс и всегда знайте, что почитать следующим.</p></div><div className="hero__quote" aria-label="Цитата о чтении"><span className="hero__quote-mark" aria-hidden="true">“</span><blockquote>Комната без книг подобна<br />телу без души.</blockquote><cite>Марк Туллий Цицерон</cite></div></section>
+    {data && !isLoading && <LibraryStats total={data.total} shown={data.items.length} page={data.page} totalPages={data.totalPages} />}
+    <section className="library" aria-labelledby="library-title"><div className="library__heading"><div><p className="eyebrow">Коллекция</p><h2 id="library-title">Мои книги</h2></div>{data && <p className="library__count">{data.total} книг</p>}</div>
+      <FilterBar search={search} status={status} onSearchChange={(value) => updateQuery({ q: value, page: null })} onStatusChange={(value) => updateQuery({ status: value, page: null })} />
+      {mutationError && <div className="inline-error" role="alert">{mutationError}</div>}
+      {isLoading ? <LoadingState /> : error ? <ErrorState message={error} onRetry={reload} /> : data && data.items.length > 0 ? <><div className="book-grid" aria-live="polite">{data.items.map((book) => <BookCard key={book.id} book={book} onDelete={setBookToDelete} onStatusChange={handleStatusChange} />)}</div><Pagination page={data.page} totalPages={data.totalPages} onPageChange={(nextPage) => updateQuery({ page: String(nextPage) })} /></> : hasActiveFilters ? <EmptyState variant="search" title="Ничего не нашлось" description="Попробуйте изменить запрос или сбросить фильтры — возможно, нужная книга уже рядом." actionLabel="Сбросить фильтры" onAction={resetFilters} /> : <EmptyState variant="library" title="Полка пока пуста" description="Добавьте первую книгу — так начинается каждая большая библиотека." actionLabel="Добавить книгу" onAction={() => navigate('/books/new')} />}
+    </section>
+    {bookToDelete && <ConfirmDialog bookTitle={bookToDelete.title} onConfirm={handleDelete} onCancel={() => setBookToDelete(null)} />}
+    {toast && <Toast message={toast} onClose={() => { setToast(null); navigate(`${location.pathname}${location.search}`, { replace: true, state: null }) }} />}
+  </main>
+}

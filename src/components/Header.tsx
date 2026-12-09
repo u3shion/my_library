@@ -1,10 +1,9 @@
+import { Link, NavLink } from 'react-router-dom'
 import { PlusIcon } from './icons'
 
-interface HeaderProps { onAddBook: () => void }
-
-export function Header({ onAddBook }: HeaderProps) {
+export function Header() {
   return <header className="topbar">
-    <a className="brand" href="#page-title" aria-label="Полка — на главную"><span className="brand-mark" aria-hidden="true">П</span><span><strong>Полка</strong><small>личная библиотека</small></span></a>
-    <button className="primary-button" type="button" onClick={onAddBook}><PlusIcon />Добавить книгу</button>
+    <Link className="brand" to="/books" aria-label="Полка — на главную"><span className="brand-mark" aria-hidden="true">П</span><span><strong>Полка</strong><small>личная библиотека</small></span></Link>
+    <nav className="topbar__nav" aria-label="Основная навигация"><NavLink to="/books">Все книги</NavLink><Link className="primary-button" to="/books/new"><PlusIcon />Добавить книгу</Link></nav>
   </header>
 }
