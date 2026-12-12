@@ -1,8 +1,9 @@
 import { readFile, rename, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
-import type { Book } from '../shared/types.js'
+import { bookCollectionSchema, type Book } from '../shared/types.js'
+import { serverConfig } from './config.js'
+import { resetBooksData } from './dataFiles.js'
 
-const dataPath = join(process.cwd(), 'server', 'data', 'books.json')
+const dataPath = serverConfig.dataFile
 const temporaryDataPath = `${dataPath}.tmp`
 
 class BookStore {
@@ -10,8 +11,15 @@ class BookStore {
   private writeQueue: Promise<void> = Promise.resolve()
 
   async initialize(): Promise<void> {
-    const rawData = await readFile(dataPath, 'utf8')
-    this.books = JSON.parse(rawData) as Book[]
+    let rawData: string
+    try {
+      rawData = await readFile(dataPath, 'utf8')
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+      await resetBooksData()
+      rawData = await readFile(dataPath, 'utf8')
+    }
+    this.books = bookCollectionSchema.parse(JSON.parse(rawData))
   }
 
   getAll(): Book[] {

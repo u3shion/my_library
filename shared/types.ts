@@ -1,19 +1,15 @@
-export const READING_STATUS_VALUES = ['planned', 'reading', 'finished'] as const
+import type { Book, ReadingStatus } from './bookSchema.js'
 
-export type ReadingStatus = (typeof READING_STATUS_VALUES)[number]
+export {
+  bookCollectionSchema,
+  bookDraftSchema,
+  bookSchema,
+  getBookDraftFieldErrors,
+  READING_STATUS_VALUES,
+} from './bookSchema.js'
+
+export type { Book, BookDraft, ReadingStatus } from './bookSchema.js'
 export type StatusFilter = 'all' | ReadingStatus
-
-export interface Book {
-  id: string
-  title: string
-  author: string
-  genre: string
-  year: number
-  status: ReadingStatus
-  createdAt: string
-}
-
-export type BookDraft = Omit<Book, 'id' | 'createdAt'>
 
 export interface BookListResponse {
   items: Book[]

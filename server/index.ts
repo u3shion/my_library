@@ -1,12 +1,13 @@
 import express, { type ErrorRequestHandler } from 'express'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
+import { serverConfig } from './config.js'
 import { bookStore } from './store.js'
 import { validateBookDraft } from './validation.js'
 import { READING_STATUS_VALUES, type Book, type BookListResponse, type ReadingStatus } from '../shared/types.js'
 
 const app = express()
-const port = Number(process.env.PORT) || 3002
+const port = serverConfig.port
 const allowedStatuses = new Set<ReadingStatus>(READING_STATUS_VALUES)
 
 app.use(express.json({ limit: '100kb' }))

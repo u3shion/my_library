@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { READING_STATUSES, type Book, type BookDraft, type ReadingStatus } from '../types/Book'
+import { bookDraftSchema, getBookDraftFieldErrors, READING_STATUSES, type Book, type BookDraft, type ReadingStatus } from '../types/Book'
 
 interface BookFormProps {
   book?: Book
@@ -21,15 +21,13 @@ export function BookForm({ book, isSubmitting, serverErrors = {}, onSave, onCanc
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const nextErrors: Record<string, string> = {}
-    if (!title.trim()) nextErrors.title = 'Введите название книги'
-    if (!author.trim()) nextErrors.author = 'Введите имя автора'
-    if (!genre.trim()) nextErrors.genre = 'Укажите жанр'
-    const trimmedYear = year.trim()
-    const numericYear = Number(trimmedYear)
-    if (!trimmedYear || !Number.isInteger(numericYear) || numericYear < 0 || numericYear > currentYear) nextErrors.year = `Укажите год от 0 до ${currentYear}`
-    setErrors(nextErrors)
-    if (Object.keys(nextErrors).length === 0) onSave({ title: title.trim(), author: author.trim(), genre: genre.trim(), year: numericYear, status })
+    const validation = bookDraftSchema.safeParse({ title, author, genre, year, status })
+    if (!validation.success) {
+      setErrors(getBookDraftFieldErrors(validation.error))
+      return
+    }
+    setErrors({})
+    onSave(validation.data)
   }
 
   const getError = (field: string) => errors[field] ?? serverErrors[field]

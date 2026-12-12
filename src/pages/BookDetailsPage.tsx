@@ -16,7 +16,7 @@ export function BookDetailsPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>((location.state as NavigationState | null)?.toast ?? null)
-  const { data: book, isLoading, error, status, reload } = useApiResource<Book>(`/api/books/${encodeURIComponent(id)}`)
+  const { data: book, isLoading, error, status, reload } = useApiResource<Book>(`/books/${encodeURIComponent(id)}`)
 
   const handleDelete = async () => {
     try {

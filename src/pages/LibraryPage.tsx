@@ -28,7 +28,7 @@ export function LibraryPage() {
   const status = (searchParams.get('status') ?? 'all') as StatusFilter
   const page = Math.max(1, Number(searchParams.get('page')) || 1)
   const apiQuery = new URLSearchParams({ q: search, status, page: String(page), limit: '6' })
-  const { data, isLoading, error, reload } = useApiResource<BookListResponse>(`/api/books?${apiQuery}`)
+  const { data, isLoading, error, reload } = useApiResource<BookListResponse>(`/books?${apiQuery}`)
 
   const updateQuery = (changes: Record<string, string | null>) => {
     const nextParams = new URLSearchParams(searchParams)

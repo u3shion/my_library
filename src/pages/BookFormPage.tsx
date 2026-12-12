@@ -14,7 +14,7 @@ export function BookFormPage({ mode }: BookFormPageProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
-  const bookRequest = useApiResource<Book>(mode === 'edit' ? `/api/books/${encodeURIComponent(id)}` : null)
+  const bookRequest = useApiResource<Book>(mode === 'edit' ? `/books/${encodeURIComponent(id)}` : null)
 
   const handleSave = async (draft: BookDraft) => {
     setIsSubmitting(true)

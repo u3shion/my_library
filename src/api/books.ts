@@ -1,4 +1,5 @@
 import type { ApiErrorResponse, Book, BookDraft, BookListResponse } from '../types/Book'
+import { buildApiUrl } from './config'
 
 export class ApiError extends Error {
   readonly status: number
@@ -13,7 +14,7 @@ export class ApiError extends Error {
 }
 
 export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(buildApiUrl(path), {
     ...options,
     headers: options.body ? { 'Content-Type': 'application/json', ...options.headers } : options.headers,
   })
@@ -27,7 +28,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   return response.json() as Promise<T>
 }
 
-export const createBook = (draft: BookDraft) => apiRequest<Book>('/api/books', { method: 'POST', body: JSON.stringify(draft) })
-export const updateBook = (id: string, draft: BookDraft) => apiRequest<Book>(`/api/books/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(draft) })
-export const deleteBook = (id: string) => apiRequest<void>(`/api/books/${encodeURIComponent(id)}`, { method: 'DELETE' })
+export const createBook = (draft: BookDraft) => apiRequest<Book>('/books', { method: 'POST', body: JSON.stringify(draft) })
+export const updateBook = (id: string, draft: BookDraft) => apiRequest<Book>(`/books/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(draft) })
+export const deleteBook = (id: string) => apiRequest<void>(`/books/${encodeURIComponent(id)}`, { method: 'DELETE' })
 export type { BookListResponse }
