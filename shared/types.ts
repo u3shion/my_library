@@ -1,4 +1,6 @@
-export type ReadingStatus = 'planned' | 'reading' | 'finished'
+export const READING_STATUS_VALUES = ['planned', 'reading', 'finished'] as const
+
+export type ReadingStatus = (typeof READING_STATUS_VALUES)[number]
 export type StatusFilter = 'all' | ReadingStatus
 
 export interface Book {

@@ -1,6 +1,6 @@
-import type { BookDraft, ReadingStatus } from '../shared/types.js'
+import { READING_STATUS_VALUES, type BookDraft, type ReadingStatus } from '../shared/types.js'
 
-const statuses = new Set<ReadingStatus>(['planned', 'reading', 'finished'])
+const statuses = new Set<ReadingStatus>(READING_STATUS_VALUES)
 
 export interface ValidationResult {
   value?: BookDraft

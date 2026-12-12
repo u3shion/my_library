@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import type { Book, BookDraft, ReadingStatus } from '../types/Book'
+import { READING_STATUSES, type Book, type BookDraft, type ReadingStatus } from '../types/Book'
 
 interface BookFormProps {
   book?: Book
@@ -25,8 +25,9 @@ export function BookForm({ book, isSubmitting, serverErrors = {}, onSave, onCanc
     if (!title.trim()) nextErrors.title = 'Введите название книги'
     if (!author.trim()) nextErrors.author = 'Введите имя автора'
     if (!genre.trim()) nextErrors.genre = 'Укажите жанр'
-    const numericYear = Number(year)
-    if (!Number.isInteger(numericYear) || numericYear < 0 || numericYear > currentYear) nextErrors.year = `Укажите год от 0 до ${currentYear}`
+    const trimmedYear = year.trim()
+    const numericYear = Number(trimmedYear)
+    if (!trimmedYear || !Number.isInteger(numericYear) || numericYear < 0 || numericYear > currentYear) nextErrors.year = `Укажите год от 0 до ${currentYear}`
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length === 0) onSave({ title: title.trim(), author: author.trim(), genre: genre.trim(), year: numericYear, status })
   }
@@ -38,6 +39,6 @@ export function BookForm({ book, isSubmitting, serverErrors = {}, onSave, onCanc
     <div className="form-field form-field--full"><label htmlFor="author">Автор</label><input id="author" value={author} onChange={(event) => setAuthor(event.target.value)} placeholder="Имя и фамилия" aria-invalid={Boolean(getError('author'))} />{getError('author') && <span className="field-error">{getError('author')}</span>}</div>
     <div className="form-field"><label htmlFor="genre">Жанр</label><input id="genre" value={genre} onChange={(event) => setGenre(event.target.value)} placeholder="Роман" aria-invalid={Boolean(getError('genre'))} />{getError('genre') && <span className="field-error">{getError('genre')}</span>}</div>
     <div className="form-field"><label htmlFor="year">Год издания</label><input id="year" type="number" min="0" max={currentYear} value={year} onChange={(event) => setYear(event.target.value)} aria-invalid={Boolean(getError('year'))} />{getError('year') && <span className="field-error">{getError('year')}</span>}</div>
-    <div className="form-field form-field--full"><label htmlFor="status">Статус чтения</label><select id="status" value={status} onChange={(event) => setStatus(event.target.value as ReadingStatus)}><option value="planned">В планах</option><option value="reading">Читаю сейчас</option><option value="finished">Прочитано</option></select></div>
+    <div className="form-field form-field--full"><label htmlFor="status">Статус чтения</label><select id="status" value={status} onChange={(event) => setStatus(event.target.value as ReadingStatus)}>{READING_STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></div>
   </div><div className="modal__actions"><button className="secondary-button" type="button" onClick={onCancel} disabled={isSubmitting}>Отмена</button><button className="primary-button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Сохраняем…' : book ? 'Сохранить изменения' : 'Добавить книгу'}</button></div></form>
 }

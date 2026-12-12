@@ -3,11 +3,11 @@ import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { bookStore } from './store.js'
 import { validateBookDraft } from './validation.js'
-import type { Book, BookListResponse, ReadingStatus } from '../shared/types.js'
+import { READING_STATUS_VALUES, type Book, type BookListResponse, type ReadingStatus } from '../shared/types.js'
 
 const app = express()
-const port = Number(process.env.PORT) || 3001
-const allowedStatuses = new Set<ReadingStatus>(['planned', 'reading', 'finished'])
+const port = Number(process.env.PORT) || 3002
+const allowedStatuses = new Set<ReadingStatus>(READING_STATUS_VALUES)
 
 app.use(express.json({ limit: '100kb' }))
 
