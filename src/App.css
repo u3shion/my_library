@@ -67,6 +67,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .search-field input { padding: 0 42px 0 46px; }
 .search-field input::placeholder { color: #9ba19d; }
 .search-field__clear { position: absolute; top: 50%; right: 12px; display: grid; width: 27px; height: 27px; padding: 0; place-items: center; transform: translateY(-50%); border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.search-field input:placeholder-shown + .search-field__clear { display: none; }
 .search-field__clear:hover { background: #edf0ec; }
 .search-field__clear svg { position: static; width: 15px; transform: none; }
 .select-wrap { position: relative; width: 210px; }

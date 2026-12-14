@@ -29,9 +29,19 @@ export function BookFormPage({ mode }: BookFormPageProps) {
     } finally { setIsSubmitting(false) }
   }
 
+  const handleFieldChange = (field: keyof BookDraft) => {
+    setSubmitError(null)
+    setServerErrors((currentErrors) => {
+      if (!currentErrors[field]) return currentErrors
+      const nextErrors = { ...currentErrors }
+      delete nextErrors[field]
+      return nextErrors
+    })
+  }
+
   if (mode === 'edit' && bookRequest.isLoading) return <main className="main-content page-content"><LoadingState label="Загружаем книгу…" /></main>
   if (mode === 'edit' && bookRequest.status === 404) return <main className="main-content page-content"><NotFoundState /></main>
   if (mode === 'edit' && bookRequest.error) return <main className="main-content page-content"><ErrorState message={bookRequest.error} onRetry={bookRequest.reload} /></main>
 
-  return <main className="main-content page-content"><Link className="back-link" to={mode === 'edit' ? `/books/${id}` : '/books'}>Отменить и вернуться</Link><section className="form-page"><div className="form-page__heading"><p className="eyebrow">{mode === 'create' ? 'Новая запись' : 'Изменение записи'}</p><h1>{mode === 'create' ? 'Добавить книгу' : 'Редактировать книгу'}</h1><p>{mode === 'create' ? 'Заполните сведения, и книга появится в общей коллекции.' : 'Обновите информацию — изменения сразу сохранятся на сервере.'}</p></div>{submitError && <div className="inline-error" role="alert">{submitError}</div>}<BookForm book={bookRequest.data ?? undefined} isSubmitting={isSubmitting} serverErrors={serverErrors} onSave={handleSave} onCancel={() => navigate(mode === 'edit' ? `/books/${id}` : '/books')} /></section></main>
+  return <main className="main-content page-content"><Link className="back-link" to={mode === 'edit' ? `/books/${id}` : '/books'}>Отменить и вернуться</Link><section className="form-page"><div className="form-page__heading"><p className="eyebrow">{mode === 'create' ? 'Новая запись' : 'Изменение записи'}</p><h1>{mode === 'create' ? 'Добавить книгу' : 'Редактировать книгу'}</h1><p>{mode === 'create' ? 'Заполните сведения, и книга появится в общей коллекции.' : 'Обновите информацию — изменения сразу сохранятся на сервере.'}</p></div>{submitError && <div className="inline-error" role="alert">{submitError}</div>}<BookForm book={bookRequest.data ?? undefined} isSubmitting={isSubmitting} serverErrors={serverErrors} onSave={handleSave} onCancel={() => navigate(mode === 'edit' ? `/books/${id}` : '/books')} onFieldChange={handleFieldChange} /></section></main>
 }

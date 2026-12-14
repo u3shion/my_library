@@ -88,7 +88,7 @@ app.delete('/api/books/:id', async (request, response) => {
   response.status(204).send()
 })
 
-const clientDirectory = join(process.cwd(), 'dist')
+const clientDirectory = serverConfig.clientDirectory
 app.use(express.static(clientDirectory))
 app.use((request, response, next) => {
   if (request.path.startsWith('/api/')) {

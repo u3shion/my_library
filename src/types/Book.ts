@@ -9,7 +9,7 @@ export type {
   StatusFilter,
 } from '../../shared/types'
 
-export { bookDraftSchema, getBookDraftFieldErrors } from '../../shared/types'
+export { bookDraftSchema, getBookDraftFieldErrors, READING_STATUS_VALUES } from '../../shared/types'
 
 export const READING_STATUSES = [
   { value: 'planned', label: 'В планах' },
